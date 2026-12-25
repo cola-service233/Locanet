@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LocaNet — Calculateur Rentabilité Airbnb & Simulateur Fiscal 2026</title>
+  <meta name="description" content="Calculez votre tarif minimum par nuit sans perte, comparez les régimes fiscaux Micro-BIC 2026 vs Réel et optimisez vos revenus Airbnb et Booking.">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --danger: #ef4444;
+      --pro: #7c3aed;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 40px; }
+
+    header {
+      background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 20px;
+      position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo { font-weight: 800; font-size: 1.25rem; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .badge-2026 { background: #dbeafe; color: var(--primary-dark); font-size: 0.7rem; padding: 2px 6px; border-radius: 99px; font-weight: 700; }
+    .btn-pro {
+      background: linear-gradient(135deg, #7c3aed, #db2777); color: white; border: none;
+      padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    }
+    .btn-pro.unlocked { background: var(--success); }
+
+    .container { max-width: 720px; margin: 20px auto; padding: 0 16px; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 20px;
+    }
+    .tab-btn {
+      background: transparent; border: none; padding: 10px 6px; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    h2 { font-size: 1.1rem; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 500px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    input[type="number"], input[type="text"], select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+    .result-box {
+      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 18px; text-align: center; margin-top: 10px;
+    }
+    .result-label { font-size: 0.85rem; color: var(--primary-dark); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .result-value { font-size: 2.2rem; font-weight: 800; color: var(--primary); margin: 4px 0; }
+    .result-sub { font-size: 0.85rem; color: var(--muted); }
+
+    .fiscal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .fiscal-card { border: 2px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+    .fiscal-card.winner { border-color: var(--success); background: #ecfdf5; }
+    .tag-win { background: var(--success); color: white; font-size: 0.7rem; padding: 2px 8px; border-radius: 99px; font-weight: 700; display: inline-block; margin-bottom: 6px; }
+
+    .pro-section { border: 1px dashed #c4b5fd; background: #f5f3ff; border-radius: 10px; padding: 14px; margin-top: 14px; }
+    .pro-badge { background: var(--pro); color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+
+    .msg-box { background: #f1f5f9; padding: 12px; border-radius: 8px; font-size: 0.88rem; white-space: pre-line; margin-bottom: 8px; border: 1px solid var(--border); }
+    .btn-copy { background: var(--text); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+
+    .faq { margin-top: 32px; }
+    details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+    summary { font-weight: 600; cursor: pointer; font-size: 0.95rem; }
+    details p { margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
+
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
+    .modal.open { display: flex; }
+    .modal-content { background: white; max-width: 420px; width: 100%; border-radius: 16px; padding: 24px; text-align: center; }
+
+    @media print {
+      header, .tabs, .btn-pro, .btn-copy, .faq, #tab-3 { display: none !important; }
+      body { background: white; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🏠 LocaNet <span class="badge-2026">LOI 2026</span></div>
+  <button id="proHeaderBtn" class="btn-pro" onclick="openProModal()">⚡ Passer PRO (7,99€)</button>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">1. Tarif Nuitée</button>
+    <button class="tab-btn" onclick="switchTab(1)">2. Fiscalité 2026</button>
+    <button class="tab-btn" onclick="switchTab(2)">3. Objectif Gain</button>
+    <button class="tab-btn" onclick="switchTab(3)">4. Messages</button>
+  </div>
+
+   <div class="tab-content active" id="tab-0"> 
+    <div class="card">
+      <h2>🛡️ Calculateur de Tarif Minimum (Anti-Perte)</h2>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Charges fixes mensuelles (€)</label>
+          <input type="number" id="cf" value="850" oninput="calcTarif()">
+          <small style="color:var(--muted);font-size:0.75rem;">Crédit, PNO, internet, électricité, taxe foncière</small>
+        </div>
+        <div class="form-group">
+           <label>Frais par séjour (€)</label> 
+          <input type="number" id="cv" value="35" oninput="calcTarif()">
+          <small style="color:var(--muted);font-size:0.75rem;">Ménage, blanchisserie, consommables</small>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+           <label>Plateforme</label> 
+          <select id="platform" onchange="calcTarif()">
+             <option value="0.036">Airbnb (Frais partagés ~3,6% TTC)</option> 
+            <option value="0.18">Airbnb (Frais hôte 15% + TVA)</option>
+             <option value="0.165">Booking.com (~16,5% avec paiement)</option> 
+             <option value="0">Réservation directe (0%)</option> 
+          </select>
+        </div>
+        <div class="form-group">
+           <label>Durée moyenne d'un séjour (nuits)</label> 
+          <input type="number" id="stayLen" value="3" min="1" oninput="calcTarif()">
+        </div>
+      </div>
+
+      <div class="form-group">
+           <label>Taux d'occupation estimé  : <span id="occLabel" style="color:var(--primary);">60% (18 nuits/mois)</span></label> : <span id="occLabel" style="color:var(--primary);">60% (18 nuits/mois)</span></label>  
+        <input type="range" id="occRate" min="10" max="100" value="60" oninput="calcTarif()">
+      </div>
+
+      <div class="pro-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <label style="margin:0;">Commission Conciergerie (%)  <span class="pro-badge">PRO</span></label>  ="margin:0;">Commission Conciergerie (%)  <span class="pro-badge">PRO</span></label>  
+          <input type="number" id="concierge" value="0" min="0" max="50" style="width:90px;" oninput="checkProInput(this); calcTarif();">
+        </div>
+          <small style="color:var(--muted);font-size:0.75rem;">Intégrez 20% à 25% si vous déléguez la gestion.</small>  ="color:var(--muted);font-size:0.75rem;">Intégrez 20% à 25% si vous déléguez la gestion.</small>  
+      </div>
+
+      <div class="result-box">
+          <div class="result-label">Prix minimum par nuit (Seuil de rentabilité)</div>  ="result-label">Prix minimum par nuit (Seuil de rentabilité)</div>  
+        <div class="result-value" id="resTarif">0 €</div>
+           <div class="result-sub" id="resTarifSub">En dessous de ce prix, vous perdez de l'argent chaque mois.</div>   ="result-sub" id="resTarifSub">En dessous de ce prix, vous perdez de l'argent chaque mois. </div>   
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-1">
+    <div class="card">
+          <h2>⚖️ Comparateur Fiscal 2026 (Micro-BIC vs Réel)</h2>    
+      <div class="grid-2">
+        <div class="form-group">
+              <label>Revenus annuels encaissés (€)</label>    
+          <input type="number" id="revAn" value="18000" oninput="calcFiscal()">
+        </div>
+        <div class="form-group">
+               <label>Type de logement (Barèmes 2026)</label>     
+          <select id="logementType" onchange="calcFiscal()">
+                <option value ="0.30">Meublé NON classé (Abattement 30%)</option>    ="0.30">Meublé NON classé (Abattement 30%) </option>     
+                <option value ="0.50">Meublé CLASSÉ / Ch. d'hôtes (Abattement 50%)</option>    ="0.50">Meublé CLASSÉ / Ch. d'hôtes (Abattement 50%) </option>     
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+               <label>Votre Tranche Marginale d'Impôt (TMI)</label>     
+          <select id="tmi" onchange="calcFiscal()">
+            <option value="0">0%</option>
+            <option value="0.11">11%</option>
+            <option value="0.30" selected>30%</option>
+            <option value="0.41">41%</option>
+            <option value="0.45">45%</option>
+          </select>
+        </div>
+        <div class="form-group">
+               <label>Charges réelles + Amortissement / an (€)</label>     
+ <input type="number" id="chargesReel" value="14000" oninput="calcFiscal () "> 
