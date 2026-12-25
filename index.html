@@ -56,7 +56,7 @@
     @media (max-width: 500px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .form-group { margin-bottom: 14px; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    label"Calculez votre tarif minimum par nuit sans perte, comparez les régimes fiscaux Micro-BIC 2026 vs Réel et optimisez vos revenus Airbnb et Booking."{ display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
     input[type="number"], input[type="text"], select {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff;
     }
@@ -99,7 +99,7 @@
 <body>
 
 <header>
-  <div class="logo">🏠 LocaNet <span class="badge-2026">LOI 2026</span></div>
+   <div class="logo">🏠 LocaNet <span class="badge-2026">LOI 2026</span></div> <div class="logo">🏠 LocaNet <span class="badge-2026">LOI 2026</span></div>
   <button id="proHeaderBtn" class="btn-pro" onclick="openProModal()">⚡ Passer PRO (7,99€)</button>
 </header>
 
@@ -157,7 +157,7 @@
       </div>
 
       <div class="result-box">
-          <div class="result-label">Prix minimum par nuit (Seuil de rentabilité)</div>  ="result-label">Prix minimum par nuit (Seuil de rentabilité)</div>  
+          <div class="result-label">Prix minimum par nuit (Seuil de rentabilité)</div>   ="result-label">Prix minimum par nuit (Seuil de rentabilité) </div>  
         <div class="result-value" id="resTarif">0 €</div>
            <div class="result-sub" id="resTarifSub">En dessous de ce prix, vous perdez de l'argent chaque mois.</div>   ="result-sub" id="resTarifSub">En dessous de ce prix, vous perdez de l'argent chaque mois. </div>   
       </div>
@@ -195,3 +195,76 @@
         <div class="form-group">
                <label>Charges réelles + Amortissement / an (€)</label>     
  <input type="number" id="chargesReel" value="14000" oninput="calcFiscal () "> 
+document.getElementById('winMicro').innerHTML = '';
+    document.getElementById('winReel').innerHTML = '';
+
+    if (taxReel < taxMicro) {
+      cardReel.classList.add('winner');
+      document.getElementById('winReel').innerHTML = `<span class="tag-win">Économie : ${(taxMicro - taxReel).toLocaleString('fr-FR')} €/an</span>`;
+    } else {
+      cardMicro.classList.add('winner');
+      document.getElementById('winMicro').innerHTML = `<span class="tag-win">Plus avantageux</span>`;
+    }
+
+    const alertEl = document.getElementById('fiscalAlert');
+    if (abattement === 0.30 && rev > 15000) {
+      alertEl.textContent = "⚠️ Attention : Au-delà de 15 000 €/an pour un meublé non classé, le régime Réel devient obligatoire en 2026.";
+    } else {
+      alertEl.textContent = "";
+    }
+  }
+
+  function calcGoal() {
+    const goal = parseFloat(document.getElementById('goalNet').value) || 0;
+    const price = Math.max(1, parseFloat(document.getElementById('currentPrice').value) || 1);
+    const cf = parseFloat(document.getElementById('cf').value) || 0;
+    const cv = parseFloat(document.getElementById('cv').value) || 0;
+    const stayLen = Math.max(1, parseFloat(document.getElementById('stayLen').value) || 1);
+    const platform = parseFloat(document.getElementById('platform').value) || 0;
+
+    const netPerNight = (price * (1 - platform)) - (cv / stayLen);
+    if (netPerNight <= 0) {
+      document.getElementById('resNights').textContent = "Impossible";
+      document.getElementById('resGoalOcc').textContent = "Votre tarif par nuit ne couvre pas les frais de ménage et commissions.";
+      return;
+    }
+
+    const reqNights = Math.ceil((goal + cf) / netPerNight);
+    const reqOcc = Math.round((reqNights / 30) * 100);
+
+    document.getElementById('resNights').textContent = `${reqNights} nuits / mois`;
+    document.getElementById('resGoalOcc').textContent = reqNights > 30
+      ? `⚠️ Objectif impossible à ce tarif (${reqOcc}% d'occupation requis). Augmentez votre prix.`
+      : `Soit un taux d'occupation de ${reqOcc}% par mois.`;
+  }
+
+  function genMessages() {
+    const guest = document.getElementById('mGuest').value || '[Prénom]';
+    const code = document.getElementById('mCode').value || '[Code]';
+    const wifi = document.getElementById('mWifi').value || '[Wi-Fi]';
+    const checkout = document.getElementById('mCheckout').value || '11h00';
+
+    document.getElementById('msg1').textContent = `Bonjour ${guest},\nNous sommes ravis de vous accueillir aujourd'hui ! L'accès au logement est autonome grâce à la boîte à clés située à droite de la porte d'entrée.\n🔑 Code : ${code}\n📶 Wi-Fi : ${wifi}\nN'hésitez pas si vous avez la moindre question. Bon séjour !`;
+    document.getElementById('msg2').textContent = `Bonjour ${guest},\nJ'espère que vous avez passé un excellent séjour ! Petit rappel : le départ est prévu demain avant ${checkout}.\nAvant de partir, merci simplement de :\n- Fermer les fenêtres et éteindre les lumières\n- Déposer les poubelles dans le local prévu\n- Remettre les clés dans la boîte (${code})\nBonne route !`;
+    document.getElementById('msg3').textContent = `Bonjour ${guest},\nMerci encore pour votre visite et d'avoir laissé le logement impeccable ! Si tout s'est bien passé, un commentaire 5 étoiles sur la plateforme nous aiderait énormément à faire connaître notre logement. Au plaisir de vous revoir !`;
+  }
+
+  function copyText(id, btn) {
+    navigator.clipboard.writeText(document.getElementById(id).textContent);
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copié !';
+    setTimeout(() => btn.textContent = orig, 1500);
+  }
+
+  function exportPDF() {
+    if (!isPro) { openProModal(); return; }
+    window.print();
+  }
+
+  updateProUI();
+  calcTarif();
+  calcFiscal();
+  genMessages();
+</script>
+</body>
+</html>
